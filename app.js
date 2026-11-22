@@ -138,24 +138,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const a = document.createElement('a');
         a.className = isAudio ? 'download-item-btn audio-only-btn' : 'download-item-btn';
         
-        // CƠ CHẾ DIRECT CLIENT DOWNLOAD (TẢI TRỰC TIẾP LƯU VÀO MÁY NGƯỜI DÙNG - 0% BĂNG THÔNG SERVER)
+        // TỰ ĐỘNG TẢI FILE VỀ MÁY (BUỘC TRÌNH DUYỆT LƯU FILE MP4, KHÔNG MỞ TAB ĐEN TRÌNH CHIẾU)
         const safeTitle = sanitizeFilename(data.title || 'video');
         const filename = `${safeTitle}_${item.quality.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30)}.${item.type || 'mp4'}`;
         let finalDownloadUrl = '';
 
         if (item.isDirectAppRoute || (item.url && item.url.startsWith('/api/'))) {
-          // Các route đặc biệt (Bilibili/YouTube core)
+          // Route Bilibili / YouTube
           finalDownloadUrl = `${API_BASE}${item.url}`;
         } else {
-          // Tải thẳng từ máy chủ gốc (Douyin, TikTok, Facebook...) về máy người dùng không qua trung gian
-          finalDownloadUrl = item.url;
+          // Route Douyin, TikTok, Facebook (qua stream điều phối để gắn Referer & Content-Disposition attachment)
+          finalDownloadUrl = `${API_BASE}/api/stream-download?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
         }
 
         a.href = finalDownloadUrl;
         a.setAttribute('download', filename);
-        a.setAttribute('referrerpolicy', 'no-referrer');
-        a.setAttribute('rel', 'noreferrer noopener');
-        a.target = '_blank';
 
         const badgeClass = isAudio ? 'item-badge audio' : 'item-badge';
         const videoAudioTag = isAudio 
