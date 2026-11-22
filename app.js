@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:4000' : '';
+  const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:4000' : '';
 
   const input = document.getElementById('videoUrlInput');
   const btnDownload = document.getElementById('btnDownload');
@@ -85,7 +85,7 @@ const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:4000' 
     } catch (err) {
       let errMsg = err.message || 'Có lỗi xảy ra khi phân tích video.';
       if (errMsg === 'Failed to fetch' || errMsg.includes('NetworkError') || errMsg.includes('fetch')) {
-        errMsg = '⚠️ Không thể kết nối tới máy chủ! Hãy kiểm tra file CHAY_WEB.bat đã được bật chưa (vui lòng giữ cửa sổ lệnh mở trong khi dùng web).';
+        errMsg = '⚠️ Không thể kết nối tới máy chủ! Vui lòng thử lại sau giây lát.';
       }
       showStatus(errMsg, 'error');
     } finally {
@@ -138,16 +138,23 @@ const API_BASE = window.location.protocol === 'file:' ? 'http://localhost:4000' 
         const a = document.createElement('a');
         a.className = isAudio ? 'download-item-btn audio-only-btn' : 'download-item-btn';
         
-        // Link tải trực tiếp qua stream tốc độ cao, 1 click là tải thẳng về máy
+        // CƠ CHẾ DIRECT CLIENT DOWNLOAD (TẢI TRỰC TIẾP LƯU VÀO MÁY NGƯỜI DÙNG - 0% BĂNG THÔNG SERVER)
         const safeTitle = sanitizeFilename(data.title || 'video');
         const filename = `${safeTitle}_${item.quality.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30)}.${item.type || 'mp4'}`;
         let finalDownloadUrl = '';
+
         if (item.isDirectAppRoute || (item.url && item.url.startsWith('/api/'))) {
+          // Các route đặc biệt (Bilibili/YouTube core)
           finalDownloadUrl = `${API_BASE}${item.url}`;
         } else {
-          finalDownloadUrl = `${API_BASE}/api/stream-download?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
+          // Tải thẳng từ máy chủ gốc (Douyin, TikTok, Facebook...) về máy người dùng không qua trung gian
+          finalDownloadUrl = item.url;
         }
+
         a.href = finalDownloadUrl;
+        a.setAttribute('download', filename);
+        a.setAttribute('referrerpolicy', 'no-referrer');
+        a.setAttribute('rel', 'noreferrer noopener');
         a.target = '_blank';
 
         const badgeClass = isAudio ? 'item-badge audio' : 'item-badge';
