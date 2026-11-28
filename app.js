@@ -143,12 +143,12 @@ document.addEventListener('DOMContentLoaded', () => {
         const filename = `${safeTitle}_${item.quality.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 30)}.${item.type || 'mp4'}`;
         let finalDownloadUrl = '';
 
-        if (item.isDirectAppRoute || (item.url && item.url.startsWith('/api/'))) {
-          // Route Bilibili / YouTube
-          finalDownloadUrl = `${API_BASE}${item.url}`;
+                if (item.url && !item.url.startsWith('/api/')) {
+          finalDownloadUrl = item.url;
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noreferrer noopener');
         } else {
-          // Route Douyin, TikTok, Facebook (qua stream điều phối để gắn Referer & Content-Disposition attachment)
-          finalDownloadUrl = `${API_BASE}/api/stream-download?url=${encodeURIComponent(item.url)}&filename=${encodeURIComponent(filename)}`;
+          finalDownloadUrl = `${API_BASE}${item.url}`;
         }
 
         a.href = finalDownloadUrl;
